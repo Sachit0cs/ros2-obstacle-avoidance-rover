@@ -1,0 +1,143 @@
+<?xml version="1.0" ?>
+<!-- 6 x 6 m walled arena scaled for a 160 mm rover.
+     Obstacles are 0.2-0.35 m with >=0.5 m gaps: tight enough to demand real
+     avoidance, wide enough that a 110 mm-wide robot can always find a way out.
+     Deliberately low-poly and shadow-free - this has to render without a GPU. -->
+<sdf version="1.9">
+  <world name="obstacles">
+
+    <physics name="fast" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system"           name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"     name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system"           name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system"               name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-contact-system"           name="gz::sim::systems::Contact"/>
+
+    <gravity>0 0 -9.8</gravity>
+
+    <scene>
+      <ambient>0.85 0.85 0.85 1</ambient>
+      <background>0.55 0.72 0.90 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 6 0 0 0</pose>
+      <diffuse>0.95 0.95 0.92 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.3 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <material><ambient>0.42 0.44 0.46 1</ambient><diffuse>0.52 0.54 0.56 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- perimeter walls: 6 x 6 m, 0.3 m tall (above the lidar plane) -->
+    <model name="walls">
+      <static>true</static>
+      <link name="link">
+        <collision name="c_n"><pose>0 3 0.15 0 0 0</pose>
+          <geometry><box><size>6 0.1 0.3</size></box></geometry></collision>
+        <visual name="v_n"><pose>0 3 0.15 0 0 0</pose>
+          <geometry><box><size>6 0.1 0.3</size></box></geometry>
+          <material><ambient>0.72 0.72 0.75 1</ambient><diffuse>0.82 0.82 0.85 1</diffuse></material></visual>
+
+        <collision name="c_s"><pose>0 -3 0.15 0 0 0</pose>
+          <geometry><box><size>6 0.1 0.3</size></box></geometry></collision>
+        <visual name="v_s"><pose>0 -3 0.15 0 0 0</pose>
+          <geometry><box><size>6 0.1 0.3</size></box></geometry>
+          <material><ambient>0.72 0.72 0.75 1</ambient><diffuse>0.82 0.82 0.85 1</diffuse></material></visual>
+
+        <collision name="c_e"><pose>3 0 0.15 0 0 0</pose>
+          <geometry><box><size>0.1 6 0.3</size></box></geometry></collision>
+        <visual name="v_e"><pose>3 0 0.15 0 0 0</pose>
+          <geometry><box><size>0.1 6 0.3</size></box></geometry>
+          <material><ambient>0.72 0.72 0.75 1</ambient><diffuse>0.82 0.82 0.85 1</diffuse></material></visual>
+
+        <collision name="c_w"><pose>-3 0 0.15 0 0 0</pose>
+          <geometry><box><size>0.1 6 0.3</size></box></geometry></collision>
+        <visual name="v_w"><pose>-3 0 0.15 0 0 0</pose>
+          <geometry><box><size>0.1 6 0.3</size></box></geometry>
+          <material><ambient>0.72 0.72 0.75 1</ambient><diffuse>0.82 0.82 0.85 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- obstacles: static, 0.3 m tall so the lidar plane always sees them -->
+    <model name="box_a"><static>true</static><pose>1.30 0.80 0.15 0 0 0.35</pose><link name="l">
+      <collision name="c"><geometry><box><size>0.30 0.30 0.30</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.30 0.30 0.30</size></box></geometry>
+        <material><ambient>0.75 0.28 0.20 1</ambient><diffuse>0.88 0.34 0.24 1</diffuse></material></visual></link></model>
+
+    <model name="box_b"><static>true</static><pose>-1.10 -1.40 0.15 0 0 -0.6</pose><link name="l">
+      <collision name="c"><geometry><box><size>0.35 0.22 0.30</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.35 0.22 0.30</size></box></geometry>
+        <material><ambient>0.22 0.58 0.32 1</ambient><diffuse>0.27 0.70 0.38 1</diffuse></material></visual></link></model>
+
+    <model name="box_c"><static>true</static><pose>-1.90 1.30 0.15 0 0 0.9</pose><link name="l">
+      <collision name="c"><geometry><box><size>0.25 0.40 0.30</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.25 0.40 0.30</size></box></geometry>
+        <material><ambient>0.55 0.50 0.20 1</ambient><diffuse>0.66 0.60 0.24 1</diffuse></material></visual></link></model>
+
+    <model name="cyl_a"><static>true</static><pose>-0.60 1.70 0.15 0 0 0</pose><link name="l">
+      <collision name="c"><geometry><cylinder><radius>0.16</radius><length>0.30</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.16</radius><length>0.30</length></cylinder></geometry>
+        <material><ambient>0.28 0.34 0.78 1</ambient><diffuse>0.34 0.40 0.90 1</diffuse></material></visual></link></model>
+
+    <model name="cyl_b"><static>true</static><pose>1.80 -1.60 0.15 0 0 0</pose><link name="l">
+      <collision name="c"><geometry><cylinder><radius>0.13</radius><length>0.30</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.13</radius><length>0.30</length></cylinder></geometry>
+        <material><ambient>0.80 0.68 0.20 1</ambient><diffuse>0.92 0.79 0.24 1</diffuse></material></visual></link></model>
+
+    <model name="cyl_c"><static>true</static><pose>0.30 -0.70 0.15 0 0 0</pose><link name="l">
+      <collision name="c"><geometry><cylinder><radius>0.11</radius><length>0.30</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.11</radius><length>0.30</length></cylinder></geometry>
+        <material><ambient>0.58 0.30 0.70 1</ambient><diffuse>0.68 0.36 0.82 1</diffuse></material></visual></link></model>
+
+    <model name="cyl_d"><static>true</static><pose>2.10 1.90 0.15 0 0 0</pose><link name="l">
+      <collision name="c"><geometry><cylinder><radius>0.12</radius><length>0.30</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.12</radius><length>0.30</length></cylinder></geometry>
+        <material><ambient>0.25 0.62 0.68 1</ambient><diffuse>0.30 0.74 0.80 1</diffuse></material></visual></link></model>
+
+    <!-- ===== LOW obstacles: 40 mm tall =====
+         The lidar scan plane is at 60 mm, so these are INVISIBLE to it.
+         Only the depth camera sees them. Drive at one with depth_guard
+         disabled and the rover will happily run it over - that is the
+         demonstration of why a 2D lidar alone is not enough. -->
+    <model name="low_a"><static>true</static><pose>-0.40 -2.10 0.02 0 0 0.2</pose><link name="l">
+      <collision name="c"><geometry><box><size>0.34 0.34 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.34 0.34 0.04</size></box></geometry>
+        <material><ambient>0.95 0.45 0.05 1</ambient><diffuse>1.0 0.55 0.10 1</diffuse></material></visual></link></model>
+
+    <model name="low_b"><static>true</static><pose>1.10 -0.60 0.02 0 0 -0.4</pose><link name="l">
+      <collision name="c"><geometry><box><size>0.40 0.26 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.40 0.26 0.04</size></box></geometry>
+        <material><ambient>0.95 0.45 0.05 1</ambient><diffuse>1.0 0.55 0.10 1</diffuse></material></visual></link></model>
+
+    <model name="low_c"><static>true</static><pose>-2.20 0.70 0.02 0 0 0.7</pose><link name="l">
+      <collision name="c"><geometry><box><size>0.30 0.30 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.30 0.30 0.04</size></box></geometry>
+        <material><ambient>0.95 0.45 0.05 1</ambient><diffuse>1.0 0.55 0.10 1</diffuse></material></visual></link></model>
+
+    <model name="low_d"><static>true</static><pose>2.20 0.60 0.02 0 0 0</pose><link name="l">
+      <collision name="c"><geometry><box><size>0.32 0.32 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.32 0.32 0.04</size></box></geometry>
+        <material><ambient>0.95 0.45 0.05 1</ambient><diffuse>1.0 0.55 0.10 1</diffuse></material></visual></link></model>
+  </world>
+</sdf>
